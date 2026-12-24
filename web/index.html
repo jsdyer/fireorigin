@@ -1,40 +1,70 @@
 <!doctype html>
-<html lang="en-CA" data-theme="forest">
+<html lang="en-CA" data-theme="clay">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="{{DESCRIPTION}}">
-  <title>{{TITLE}} · CoolCode</title>
-  <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./app.mjs"></script>
-  {{VISIT_COUNTER}}
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="{{DESCRIPTION}}">
+<title>What started the fire? Explore Canadian fire records from 2005 to 2021 · CoolCode</title>
+<link rel="icon" href="./icon.svg"><link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.mjs"></script>
+{{VISIT_COUNTER}}
 </head>
 <body data-tool-id="{{TOOL_ID}}">
-  <a class="skip" href="#main">Skip to content</a>
-  <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; instructions ↗</a></header>
-  <main id="main">
-    <h1>{{TITLE}}</h1>
-    <p class="intro">{{DESCRIPTION}}</p>
-    {{COMMITMENTS}}
-    <section aria-labelledby="example-title">
-      <h2 id="example-title">Remove duplicate lines</h2>
-      <p>Edit the city names or paste your own list, one item per line. The first copy of each line keeps its place.</p>
-      <p id="status" role="status" aria-live="polite">3 unique lines. 1 duplicate removed.</p>
-      <div class="panels">
-        <div><label for="input">Original lines</label><textarea id="input" rows="5" maxlength="100000" spellcheck="false" placeholder="Paste one item per line">Halifax
-Langley
-Halifax
-Vancouver</textarea></div>
-        <div><label for="output">Cleaned lines</label><textarea id="output" rows="5" readonly spellcheck="false">Halifax
-Langley
-Vancouver</textarea></div>
-      </div>
-      <div class="actions"><button id="sample" type="button">Restore example</button><button id="clear" type="button">Clear</button><button id="copy" type="button" hidden>Copy result</button></div>
-      <noscript><p>This tool needs JavaScript to process your text. The source is available above.</p></noscript>
-    </section>
-    <!-- common-use-links -->
-    <aside aria-label="Privacy"><strong>Stays on your device.</strong> The browser processes your text in this tab. Reloading clears it.</aside>
-  </main>
-  <footer>Part of <a href="https://coolcode.ca/">the CoolCode collection</a>. {{ISSUE_LINK}}</footer>
-</body>
-</html>
+<a class="skip" href="#main">Skip to explorer</a>
+<header><div><a href="https://coolcode.ca/">← CoolCode.ca</a><span> / </span><strong>{{TITLE}}</strong></div><a href="#method">About the data ↓</a></header>
+<main id="main">
+<div class="mast">
+<div><p class="eyebrow">National Fire Information Database · 2005–2021</p>
+<h1>What started the fire<span>?</span></h1>
+<p>Explore the objects linked to reported fires and the circumstances recorded alongside them.</p></div>
+<button id="share" type="button">Copy link</button>
+</div>
+<div id="loading" role="status">Loading the 30,600 Statistics Canada records…</div>
+<noscript>JavaScript is needed for the interactive charts. The source table and CSV are linked below.</noscript>
+<div id="explorer" hidden>
+<div class="controls">
+<label>Reporting area<select id="place"></select></label>
+<label>Year<select id="year"></select></label>
+<label>Type of incident<select id="kind"></select></label>
+</div>
+<p id="coverage"></p>
+<div class="grid">
+<section class="left">
+<div class="heading"><h2>Pick an object</h2><span>6 groups</span></div>
+<div id="house"></div>
+<p class="caption">The rooms are illustrations. The table identifies equipment, not the room where a fire began.</p>
+<div id="other"></div><p id="mobile-result"></p>
+</section>
+<section class="result">
+<div id="summary" aria-live="polite" aria-atomic="true"></div>
+<div id="rank"></div><button type="button" id="all">Explore all sources together</button>
+<p class="caption">Each bar shows a share of all reported fires in this selection, including those with an unknown source.</p>
+</section>
+</div>
+<section class="deeper">
+<div><p class="eyebrow">A closer look</p><h2 id="act-title">What else was recorded?</h2>
+<p id="act-intro"></p><p class="caption">The terms below are Statistics Canada’s categories. They describe the record and do not establish liability.</p>
+<label>Act or omission<select id="act"></select></label>
+<div id="finding" aria-live="polite"></div></div>
+<div id="acts"></div>
+</section>
+<section class="history">
+<div class="heading"><h2 id="trend-title"></h2><label>Display<select id="metric"><option>Fires</option><option>Share of total</option></select></label></div>
+<p id="series"></p><div id="trend"></div><p class="caption">Select a year to see its records. Stripes mark years without data. Open circles mark reported zeros.</p>
+</section>
+<section id="check"><h2>Trace these figures</h2><div id="evidence"></div>
+<p><a href="./fires.json">All records · JSON</a> · <a href="https://www150.statcan.gc.ca/n1/tbl/csv/35100193-eng.zip">Statistics Canada CSV · ZIP</a></p>
+<button type="button" id="export">Download this area and fire type · CSV</button>
+<p class="caption">The download includes all years, all categories and their totals. Adding total rows to their components would count the same fires twice.</p>
+</section>
+</div>
+<section id="method"><h2>What the records cover</h2>
+<p>Statistics Canada’s <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3510019301">table 35-10-0193-01</a> was released June 8, 2023. It covers 2005–2021. CoolCode checked the file on December 23, 2026. These are counts of reported fires. They cannot tell you how likely a fire is in your home.</p>
+<p>Residential fires include incidents in homes and temporary accommodation such as hotels. The structural category is broader and includes residential buildings. Keep the two series separate. Reporting coverage varies, and the national row only includes contributors for the selected year.</p>
+<details><summary>Who reported each year?</summary><div id="contributors"></div></details>
+<p>Adapted under the <a href="https://www.statcan.gc.ca/en/reference/licence">Statistics Canada Open Licence</a>. See the <a href="https://www.statcan.gc.ca/en/survey/other/5248">survey methods</a> and notes 2 and 4–22 in the original download. This independent explorer stores no selections. Your browser reads the bundled records locally. Shared links include the selected filters.</p>
+<!-- common-use-links -->
+</section>
+{{COMMITMENTS}}
+</main>
+<footer><span>By Jeffrey Dyer</span><a href="{{SOURCE_URL}}">Code and import instructions</a>{{ISSUE_LINK}}</footer>
+</body></html>

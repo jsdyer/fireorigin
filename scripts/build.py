@@ -93,7 +93,12 @@ def render_page(page, tool, asset_prefix):
         page = page.replace(placeholder, markup if on_coolcode else "")
     if re.search(r"\{\{[A-Z_]+\}\}", page):
         raise ValueError("Unresolved template placeholder in web/index.html")
-    return add_search_metadata(page, tool)
+    return add_search_metadata(page, tool, category="EducationalApplication", datasets=[{
+        "@id":"https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3510019301",
+        "@type":"Dataset", "name":"Incident-based fire statistics, by source of ignition and act or omission",
+        "creator":{"@type":"Organization","name":"Statistics Canada"},
+        "temporalCoverage":"2005/2021","datePublished":"2023-06-08"
+    }])
 
 
 def build(root=ROOT):
