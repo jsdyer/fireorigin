@@ -1,3 +1,4 @@
+import {comparison} from './compare.mjs';
 import {pick,years,state,link,percent,csv,meaning,short} from './model.mjs';
 const $=id=>document.getElementById(id), fmt=n=>n.toLocaleString('en-CA');
 const make=(name,txt='',type='')=>{const e=document.createElement(name);e.textContent=txt;if(type)e.className=type;return e};
@@ -23,6 +24,7 @@ function start(db){
   const available=years(db,p);
   if(!available.includes(p.y))p.y=available.reduce((best,y)=>Math.abs(y-oldYear)<Math.abs(best-oldYear)?y:best);
   render();
+  showComparison(p);
  }
  function selectable(id,dimension,rows,total){
   const root=$(id);
@@ -41,7 +43,7 @@ function start(db){
    row.title=percent(n,total)+' of '+fmt(total);
   }
  }
- function render(){
+ function render(write=true){
   const {g,t,s,a,y}=p;
   const place=placesUI[g-1],unit=types[t-1].toLowerCase(),which=sources[s-1],act=acts[a-1];
   const total=pick(db,p,1,1),source=pick(db,p,s,1),cell=pick(db,p);
@@ -88,7 +90,8 @@ function start(db){
   }
   $('export').textContent='Download '+places[g-1]+' · '+unit+' · CSV';
   const current=link(p)+($('metric').selectedIndex?'&view=share':'');
-  if(!['#main','#method'].includes(location.hash)||!$('explorer').hidden)history.replaceState(null,'',current);$('share').textContent='Copy link'
+  if(write)history.replaceState(null,'',current);
+  $('share').textContent='Copy explorer link'
  }
  for(const y of yearList)$('contributors').append(make('p',y+' · '+contributors(y).join(', ')));
  for(const [id,k] of [['place','g'],['year','y'],['kind','t'],['act','a']])$(id).onchange=e=>set({[k]:Number(e.target.value)});
@@ -96,14 +99,26 @@ function start(db){
  $('metric').onchange=render;
  $('share').onclick=async()=>{
   try{const url=new URL(location.href);url.hash=link(p)+($('metric').selectedIndex?'&view=share':'');await navigator.clipboard.writeText(url.href);$('share').textContent='Link copied ✓'}
-  catch{window.prompt('Copy this link',location.href)}
+  catch{window.prompt('Copy this link',new URL(link(p)+($('metric').selectedIndex?'&view=share':''),location.href).href)}
  };
  $('export').onclick=()=>{
   const file=URL.createObjectURL(new Blob([csv(db,p)],{type:'text/csv;charset=utf-8'}));
   const a=make('a');a.href=file;a.download='fire-origin-'+p.g+'-'+p.t+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(file),2000)
  };
- function read(){p=state(db,location.hash);$('metric').selectedIndex=new URLSearchParams(location.hash.slice(1)).get('view')==='share'?1:0;render()}
- window.addEventListener('hashchange',()=>{if(location.hash.includes('place='))read()});
+ const showComparison=comparison(db,(selection,write=true)=>{
+  p=selection;
+  $('metric').selectedIndex=0;
+  render(write);
+ },()=>p);
+ function read(){
+  const selected=showComparison();
+  p=selected?{g:selected.g,t:selected.t,y:selected.y,s:1,a:1}:state(db,location.hash);
+  $('metric').selectedIndex=new URLSearchParams(location.hash.slice(1)).get('view')==='share'?1:0;
+  render(false);
+ }
+ window.addEventListener('hashchange',()=>{
+  if(!location.hash||location.hash.includes('place=')||location.hash.includes('compare='))read();
+ });
  read();$('loading').hidden=true;$('explorer').hidden=false
 }
 fetch('./fires.json').then(r=>r.json()).then(start).catch(err=>{

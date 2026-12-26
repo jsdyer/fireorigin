@@ -1,7 +1,7 @@
 {
   "id": "fireorigin",
   "title": "Fire Origin",
-  "description": "Explore reported residential and structural fires by ignition source, contributing circumstances, place and year. Compare Canadian records from 2005 to 2021.",
+  "description": "Which ignition source appeared more often? Zoom in on the difference, then explore Canadian fire reports from 2005 to 2021 in an illustrated house.",
   "category": "explorers",
   "tags": [
     "Statistics Canada",
@@ -13,7 +13,12 @@
     "National Fire Information Database",
     "fire history",
     "NFID",
-    "fire incidents"
+    "fire incidents",
+    "cooking fires",
+    "smoking materials",
+    "open flames",
+    "ignition source quiz",
+    "Ontario fire reports"
   ],
   "icon": "chart-no-axes-combined",
   "url": "/fireorigin/",

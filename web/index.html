@@ -5,6 +5,7 @@
 <meta name="description" content="{{DESCRIPTION}}">
 <title>What started the fire? Explore Canadian fire records from 2005 to 2021 · CoolCode</title>
 <link rel="icon" href="./icon.svg"><link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./compare.css">
 <script type="module" src="./app.mjs"></script>
 {{VISIT_COUNTER}}
 </head>
@@ -15,12 +16,66 @@
 <div class="mast">
 <div><p class="eyebrow">National Fire Information Database · 2005–2021</p>
 <h1>What started the fire<span>?</span></h1>
-<p>Explore the objects linked to reported fires and the circumstances recorded alongside them.</p></div>
-<button id="share" type="button">Copy link</button>
+<p>Compare two ignition sources, then explore the full records in an illustrated house.</p>
+{{COMMITMENTS}}</div>
 </div>
 <div id="loading" role="status">Loading the 30,600 Statistics Canada records…</div>
 <noscript>JavaScript is needed for the interactive charts. The source table and CSV are linked below.</noscript>
+<section id="duet" hidden aria-label="Compare ignition sources">
+  <div id="fire-filters">
+    <label>Reporting area<select id="fire-place"></select></label>
+    <label>Year<select id="fire-year"></select></label>
+    <label>Reports<select id="fire-type"></select></label>
+  </div>
+  <div class="fire-copy">
+    <p id="fire-issue" hidden></p>
+    <p class="eyebrow" id="fire-edition"></p>
+    <h2 id="fire-verdict" tabindex="-1"></h2>
+    <p id="fire-details"></p>
+  </div>
+  <div id="fire-art">
+    <div class="fire-pair">
+      <button id="pick-stove" type="button">
+        <span>Cooking equipment</span>
+        <strong></strong><small>Explore ↓</small>
+      </button>
+      <button id="pick-flame" type="button">
+        <span>Smoking materials &amp; open flames</span>
+        <strong></strong><small>Explore ↓</small>
+      </button>
+    </div>
+    <button id="pick-even" type="button">Both had the same count</button>
+    <div id="fire-plot" hidden>
+      <div class="fire-series"><b>Cooking</b><span></span></div>
+      <div class="fire-series"><b>Smoking &amp; flames</b><span></span></div>
+      <p id="fire-scale"></p>
+      <button id="fire-zoom" type="button"></button>
+    </div>
+  </div>
+  <div class="fire-actions">
+    <p id="fire-context" hidden></p>
+    <div class="fire-buttons">
+      <button type="button" id="fire-prev"></button>
+      <button type="button" id="fire-more">Another area</button>
+      <button type="button" id="fire-open">All sources ↓</button>
+      <button type="button" id="fire-again">Try again</button>
+      <button type="button" id="fire-copy">Copy link</button>
+    </div>
+  </div>
+  <div id="fire-foot">
+    <p>Reported fires, 2005–2021 · <a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3510019301">Statistics Canada</a></p>
+    <details id="fire-check">
+      <summary>Check the counts</summary>
+      <p>In <a href="https://www150.statcan.gc.ca/n1/tbl/csv/35100193-eng.zip">35100193.csv (ZIP)</a> count the header as record 1. All rows below include all acts and omissions.</p>
+      <div id="fire-rows"></div>
+    </details>
+  </div>
+</section>
 <div id="explorer" hidden>
+<div class="heading" id="browse">
+<h2 tabindex="-1" id="browse-title">Explore the house</h2>
+<div><button id="fire-launch" type="button">Compare two groups ↑</button> <button id="share" type="button">Copy explorer link</button></div>
+</div>
 <div class="controls">
 <label>Reporting area<select id="place"></select></label>
 <label>Year<select id="year"></select></label>
@@ -31,7 +86,7 @@
 <section class="left">
 <div class="heading"><h2>Pick an object</h2><span>6 groups</span></div>
 <div id="house"></div>
-<p class="caption">The rooms are illustrations. The table identifies equipment, not the room where a fire began.</p>
+<p class="caption">Each object represents a whole category. The table identifies equipment and leaves the room unspecified.</p>
 <div id="other"></div><p id="mobile-result"></p>
 </section>
 <section class="result">
@@ -64,7 +119,6 @@
 <p>Adapted under the <a href="https://www.statcan.gc.ca/en/reference/licence">Statistics Canada Open Licence</a>. See the <a href="https://www.statcan.gc.ca/en/survey/other/5248">survey methods</a> and notes 2 and 4–22 in the original download. This independent explorer stores no selections. Your browser reads the bundled records locally. Shared links include the selected filters.</p>
 <!-- common-use-links -->
 </section>
-{{COMMITMENTS}}
 </main>
 <footer><span>By Jeffrey Dyer</span><a href="{{SOURCE_URL}}">Code and import instructions</a>{{ISSUE_LINK}}</footer>
 </body></html>
